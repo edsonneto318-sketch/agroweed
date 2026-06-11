@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#27ae60">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚁</text></svg>">
+    <title>AgroWedd - Manejo Inteligente</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        :root { 
+            --primary: #27ae60; --dark: #2c3e50; --light: #ecf0f1;
+            --danger: #e74c3c; --warning: #f39c12; --bg-color: #27ae60;
+        }
+        
+        body { 
+            font-family: 'Poppins', sans-serif;
+            margin: 0; display: flex; 
+            justify-content: center; align-items: center; min-height: 100vh; color: var(--dark);
+            background-color: var(--bg-color); transition: background-color 1s ease-in-out;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.1) 10%, transparent 10%), radial-gradient(circle, rgba(255,255,255,0.1) 10%, transparent 10%);
+            background-size: 50px 50px; background-position: 0 0, 25px 25px;
+        }
+
+        body.step-1 { --bg-color: #2ecc71; }
+        body.step-2 { --bg-color: #8bc34a; }
+        body.step-3 { --bg-color: #cddc39; }
+        body.step-4 { --bg-color: #ffb300; }
+        body.step-5 { --bg-color: #8d6e63; }
+
+        /* Lock Screen */
+        #authScreen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(44, 62, 80, 0.95); z-index: 9999;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center; color: white;
+        }
+
+        .app-container { background: #fff;
+            width: 95%; max-width: 750px; border-radius: 15px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); overflow: hidden; margin: 20px 0; position: relative;
+        }
+        
+        .header { background: #1e8449;
+            color: white; padding: 15px; text-align: center; font-size: 1.6em; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 1px;}
+        
+        .gamification-bar { background: #27ae60;
+            color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9em; font-weight: 600; border-bottom: 3px solid #145a32;
+        }
+        .xp-bar-container { flex-grow: 1; background: rgba(0,0,0,0.2); height: 10px; border-radius: 5px;
+            margin: 0 15px; overflow: hidden; }
+        .xp-fill { background: #f1c40f; height: 100%;
+            width: 0%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .step { display: none; padding: 25px; animation: slideIn 0.5s ease; }
+        .step.active { display: block; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .input-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9em; color: #34495e; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #ecf0f1;
+            border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 1em; transition: 0.3s; }
+        input:focus, select:focus { outline: none; border-color: var(--primary);
+            box-shadow: 0 0 8px rgba(39, 174, 96, 0.3); }
+        
+        .btn { background: var(--primary);
+            color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 1.1em; cursor: pointer; font-weight: 600; margin-top: 10px; transition: 0.2s;
+            text-transform: uppercase; }
+        .btn:hover { background: #219653; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(33, 150, 83, 0.4); }
+        .btn:active { transform: translateY(0); }
+        .btn-secondary { background: #95a5a6; }
+        .btn-add { background: #3498db; margin-bottom: 20px; }
+
+        .daninha-card { border: 2px dashed #bdc3c7; padding: 15px; border-radius: 8px; margin-bottom: 15px;
+            background: #fafafa; position: relative; }
+        .remove-btn { position: absolute; top: 10px; right: 10px;
+            background: #e74c3c; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold; }
+        
+        .img-container { text-align: center; margin-top: 10px; display: none; }
+        .img-container img { max-width: 100%; max-height: 200px; border-radius: 8px; object-fit: cover; }
+        
+        #toast { visibility: hidden;
+            min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 1000; bottom: 30px; left: 50%;
+            transform: translateX(-50%); font-weight: bold; }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from { bottom: 0; opacity: 0; } to { bottom: 30px; opacity: 1; } }
+        @keyframes fadeout { from { bottom: 30px; opacity: 1; } to { bottom: 0; opacity: 0; } }
+
+        #relatorio-final { font-family: 'Times New Roman', Times, serif; font-size: 12pt; display: block; margin-top: 20px;}
+        .bloco { border: 1px solid #000; padding: 15px; margin-bottom: 15px; background: #fafafa; }
+        .bloco h3 { margin-top: 0; border-bottom: 1px solid #ccc; padding-bottom: 5px; color: #145a32;}
+        .hidden { display: none !important; }
+
+        @media print {
+            body, .app-container { background: white; box-shadow: none; width: 100%; max-width: 100%; margin: 0; padding: 0; }
+            .no-print, .header, .gamification-bar, #authScreen, #toast { display: none !important; }
+            .step { padding: 0; animation: none; display: none !important; }
+            #step5 { display: block !important; }
+            #relatorio-final { display: block !important; position: static; width: 100%; margin-top: 0; }
+            .daninha-card { break-inside: avoid; border: 1px solid #000; }
+            h2, h3 { color: black !important; }
+        }
+    </style>
+</head>
+<body class="step-1">
+
+<div id="authScreen">
+    <h1 style="font-size: 2.5em; margin-bottom: 10px;">🚁 AgroWedd</h1>
+    <p>Acesso Restrito - Insira suas credenciais</p>
+    <div class="input-group" style="width: 80%; max-width: 300px; text-align: left;">
+        <label style="color:white; text-align: center;">E-mail Operacional</label>
+        <input type="email" id="sysEmail" placeholder="teste@gmail.com" style="text-align: center;">
+    </div>
+    <div class="input-group" style="width: 80%; max-width: 300px; text-align: left;">
+        <label style="color:white; text-align: center;">Senha</label>
+        <input type="password" id="sysPass" placeholder="••••••••" style="text-align: center;">
+    </div>
+    <button class="btn" style="width: 80%; max-width: 300px;" onclick="checkAuth()">Acessar Sistema</button>
+</div>
+
+<div id="toast"></div>
+
+<div class="app-container">
+    <div class="header">
+        🚁 AgroWedd 🎯
+        <span onclick="logout()" style="float: right; cursor: pointer; font-size: 0.5em; margin-top: 5px; background: rgba(0,0,0,0.2); padding: 5px 10px; border-radius: 5px;" title="Sair do Sistema">🚪 Sair</span>
+    </div>
+    
+    <div class="gamification-bar">
+        <span id="playerLevel">⭐ Novato</span>
+        <div class="xp-bar-container"><div class="xp-fill" id="xpFill"></div></div>
+        <span id="playerXP">0 XP</span>
+    </div>
+
+    <div id="step1" class="step active">
+        <h3>📋 Identificação Operacional</h3>
+        <div class="input-group"><label>👨‍💼 Profissional Responsável</label><input type="text" id="profissional"></div>
+        <div class="input-group"><label>🚜 Fazenda</label><input type="text" id="fazenda"></div>
+        <div class="input-group"><label>📏 Tamanho da Área (ha)</label><input type="number" id="area" value="10"></div>
+        <div class="input-group"><label>📅 Data da Aplicação</label><input type="date" id="dataApp"></div>
+        <button class="btn" onclick="avancar(1, 2, 25, 'Dados Iniciais Coletados! +25 XP')">Avançar ➡️</button>
+    </div>
+
+    <div id="step2" class="step">
+        <h3>🌍 Sistema de Cultivo & Equipamento</h3>
+        <div class="input-group">
+            <label>🌾 Sistema de Plantio</label>
+            <select id="sistemaSelect" onchange="checkSistema()">
+                <option value="Monocultivo">Monocultivo</option>
+                <option value="Consórcio">Consórcio / Sucessão</option>
+                <option value="ILPF">ILPF (Integração Lavoura-Pecuária-Floresta)</option>
+            </select>
+        </div>
+        
+        <div id="divCulturasDet" class="hidden">
+            <div class="input-group">
+                <label>🌿 Culturas Envolvidas:</label>
+                <select id="descCulturas">
+                    <option value="Milho + Brachiaria">Milho + Brachiaria</option>
+                    <option value="Soja + Milho (Sucessão)">Soja + Milho (Sucessão)</option>
+                    <option value="Soja + Brachiaria">Soja + Brachiaria</option>
+                    <option value="Eucalipto + Brachiaria (Pastagem)">Eucalipto + Brachiaria (Pastagem)</option>
+                    <option value="Soja + Eucalipto + Pastagem">Soja + Eucalipto + Pastagem</option>
+                    <option value="Café + Braquiária">Café + Braquiária</option>
+                    <option value="Citros + Cobertura Verde">Citros + Cobertura Verde</option>
+                    <option value="Cana-de-açúcar + Crotalária">Cana-de-açúcar + Crotalária</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="input-group" id="divMonocultivo">
+            <label>🌱 Cultura Principal</label>
+            <select id="culturaMono">
+                <option value="Soja (Grãos)">Soja (Grãos)</option>
+                <option value="Milho (Grãos)">Milho (Grãos)</option>
+                <option value="Algodão">Algodão</option>
+                <option value="Cana-de-açúcar">Cana-de-açúcar</option>
+                <option value="Café">Café</option>
+                <option value="Citros">Citros</option>
+                <option value="Eucalipto / Pinus">Eucalipto / Pinus</option>
+                <option value="Brachiaria brizantha">Brachiaria brizantha (Pastagem)</option>
+                <option value="Panicum maximum">Panicum maximum (Pastagem)</option>
+            </select>
+        </div>
+
+        <hr>
+        <div style="display:flex; gap: 10px;">
+            <div class="input-group" style="flex: 1;">
+                <label>🚁 Modelo do Drone</label>
+                <select id="droneModel">
+                    <option value="Agras T10">Agras T10 (Cap: 10L)</option>
+                    <option value="Agras T20">Agras T20 (Cap: 20L)</option>
+                    <option value="Agras T30">Agras T30 (Cap: 30L)</option>
+                    <option value="Agras T40">Agras T40 (Cap: 40L)</option>
+                    <option value="Agras T50">Agras T50 (Cap: 40L)</option>
+                </select>
+            </div>
+            <div class="input-group" style="flex: 1;">
+                <label>💧 Volume Base do Drone</label>
+                <select id="droneVol">
+                    <option value="10 L/ha">10 L/ha</option>
+                    <option value="12 L/ha">12 L/ha</option>
+                    <option value="14 L/ha">14 L/ha</option>
+                    <option value="16 L/ha">16 L/ha</option>
+                </select>
+            </div>
+        </div>
+        <div style="display:flex; gap: 10px;">
+            <div class="input-group" style="flex: 1;">
+                <label>📏 Altura de Voo (m)</label>
+                <input type="number" id="alturaVoo" value="3.0" step="0.5">
+            </div>
+            <div class="input-group" style="flex: 1;">
+                <label>↔️ Largura da Faixa (m)</label>
+                <input type="number" id="larguraFaixa" value="7.0" step="0.5">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>⛽ Preço do Combustível (R$/L) - Gerador</label>
+            <input type="number" id="precoCombustivel" value="5.50" step="0.10">
+        </div>
+
+        <button class="btn" onclick="avancar(2, 3, 50, 'Parâmetros de Voo Confirmados! +50 XP')">Avançar ➡️</button>
+        <button class="btn btn-secondary" onclick="voltar(2, 1)">⬅️ Voltar</button>
+    </div>
+
+    <div id="step3" class="step">
+        <h3>🌤️ Decisão de Voo (Condições Edafoclimáticas)</h3>
+        <div class="input-group"><label>🌡️ Temperatura (°C)</label><input type="number" id="temp" placeholder="Ex: 28"></div>
+        <div class="input-group"><label>💧 Umidade Relativa (%)</label><input type="number" id="umid" placeholder="Ex: 60"></div>
+        <div class="input-group"><label>💨 Vento (km/h)</label><input type="number" id="vento" placeholder="Ex: 8"></div>
+        <button class="btn" onclick="avancar(3, 4, 75, 'Análise Climática Concluída! +75 XP')">Avançar ➡️</button>
+        <button class="btn btn-secondary" onclick="voltar(3, 2)">⬅️ Voltar</button>
+    </div>
+
+    <div id="step4" class="step">
+        <h3>🎯 Banco de Alvos Biológicos (Múltiplos)</h3>
+        <p style="font-size: 0.85em;">Adicione as plantas infestantes. Recomendação baseada em diretrizes técnicas estritas.</p>
+        
+        <div id="weedsContainer"></div>
+        
+        <button class="btn btn-add" onclick="addWeedField()">+ Adicionar Outra Daninha</button>
+
+        <button class="btn" onclick="gerarRelatorio()" style="background: #8e44ad;">Gerar Prescrição Final 🚀</button>
+        <button class="btn btn-secondary" onclick="voltar(4, 3)">⬅️ Voltar</button>
+    </div>
+
+    <div id="step5" class="step">
+        <div class="no-print" style="text-align: center; margin-bottom: 20px;">
+            <h2 style="color: #27ae60;">🏆 Missão Cumprida! Nível Mestre!</h2>
+            <p>Seu relatório está visualizado abaixo e pronto para exportação em PDF.</p>
+        </div>
+
+        <div id="relatorio-final">
+            <h2 style="text-align: center; border-bottom: 2px solid #27ae60; padding-bottom: 10px; color:#2c3e50;">RELATÓRIO DE APLICAÇÃO - AGROWEDD</h2>
+            
+            <div class="bloco">
+                <h3>📋 1. Identificação</h3>
+                <p><strong>Responsável:</strong> <span id="r_prof"></span> | <strong>Data:</strong> <span id="r_data"></span></p>
+                <p><strong>Fazenda:</strong> <span id="r_faz"></span></p>
+            </div>
+
+            <div class="bloco">
+                <h3>🌍 2. Sistema Operacional & Estimativas</h3>
+                <p><strong>Sistema de Cultivo:</strong> <span id="r_sis"></span> | <strong>Área Total:</strong> <span id="r_area"></span> ha</p>
+                <p><strong>Cultura(s) na Área:</strong> <span id="r_cult"></span></p>
+                <p><strong>Clima Atual:</strong> <span id="r_clima"></span></p>
+                <p style="font-size: 1.1em; background:#ecf0f1; padding: 5px; border-radius: 5px;"><strong>Recomendação de Voo (Metereologia):</strong> <span id="r_clima_status"></span></p>
+                
+                <hr style="border: 0.5px solid #ccc; margin: 15px 0;">
+                
+                <p><strong>Equipamento Selecionado:</strong> <span id="r_drone"></span> | <strong>Volume de Calda:</strong> <span id="r_vol"></span></p>
+                <p><strong>Altura de Voo (Teto):</strong> <span id="r_alt"></span> m | <strong>Largura da Faixa:</strong> <span id="r_faixa"></span> m</p>
+                <p><strong>Nº de Voos (Ciclos de Bateria Exigidos):</strong> <span id="r_voos"></span> voos/baterias</p>
+                <p><strong>Tempo Operacional p/ Conclusão (C/ Trocas):</strong> <span id="r_tempo"></span></p>
+                
+                <hr style="border: 0.5px solid #ccc; margin: 15px 0;">
+                
+                <p><strong>Consumo Estimado Gerador (Toyama 10.000):</strong> <span id="r_combustivel"></span> L</p>
+                <p style="color:#27ae60; font-weight:bold;"><strong>Custo Estimado c/ Combustível:</strong> R$ <span id="r_custo"></span></p>
+            </div>
+
+            <div class="bloco" style="border-color: #27ae60;">
+                <h3>🎯 3. Prescrição Fitossanitária Guiada</h3>
+                <div id="r_weeds_list"></div>
+            </div>
+         
+            <p style="text-align: center; font-size: 10pt; color: #555;">Documento gerado via AgroWedd. Atenção rigorosa à tecnologia de aplicação para RPA.</p>
+        </div>
+        
+        <div class="no-print" style="margin-top: 20px;">
+            <button class="btn" onclick="window.print()">🖨️ Imprimir Laudo (PDF)</button>
+            <button class="btn btn-secondary" onclick="location.reload()">🔄 Nova Área</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 1. SEGURANÇA E LOGIN ---
+    window.onload = () => {
+        if(localStorage.getItem('agroWeddAuth') === 'true') {
+            document.getElementById('authScreen').style.display = 'none';
+        }
+        document.getElementById('dataApp').valueAsDate = new Date();
+        addWeedField(); 
+    };
+
+    function checkAuth() {
+        const email = document.getElementById('sysEmail').value;
+        const pass = document.getElementById('sysPass').value;
+        if(email === 'teste@gmail.com' && pass === 'teste123') {
+            localStorage.setItem('agroWeddAuth', 'true');
+            document.getElementById('authScreen').style.display = 'none';
+            showToast("Acesso Liberado! Bem-vindo ao AgroWedd.");
+        } else {
+            alert("Credenciais Incorretas. E-mail ou Senha inválidos.");
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('agroWeddAuth');
+        document.getElementById('authScreen').style.display = 'flex';
+        document.getElementById('sysEmail').value = '';
+        document.getElementById('sysPass').value = '';
+    }
+
+    // --- 2. LÓGICA DE CLIMA E SEGURANÇA ---
+    function avaliarClima(temp, umid, vento) {
+        if (temp >= 32 || umid <= 50 || vento >= 15 || vento < 2) {
+            return { text: "Condições climáticas ruins: NÃO VOAR ❌", color: "#e74c3c" };
+        } else if (temp >= 30 || umid <= 55 || vento > 10 || vento < 3) {
+            return { text: "Condição média: Melhor esperar melhorar o clima ⚠️", color: "#f39c12" };
+        }
+        return { text: "Boas condições para voo ✅", color: "#27ae60" };
+    }
+
+    // --- 3. GAMIFICAÇÃO & SENESCÊNCIA ---
+    let xpAtual = 0;
+    function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.innerText = msg;
+        toast.className = "show";
+        setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+    }
+
+    function updateXP(pontos) {
+        xpAtual += pontos;
+        document.getElementById('xpFill').style.width = Math.min((xpAtual / 200) * 100, 100) + "%";
+        document.getElementById('playerXP').innerText = `${xpAtual} XP`;
+        
+        let nivel = "⭐ Novato";
+        if(xpAtual >= 50) nivel = "🌟 Especialista";
+        if(xpAtual >= 125) nivel = "🏆 Mestre Agrônomo";
+        document.getElementById('playerLevel').innerText = nivel;
+    }
+
+    function avancar(atual, prox, pontosXP, msg) {
+        document.getElementById(`step${atual}`).classList.remove('active');
+        document.getElementById(`step${prox}`).classList.add('active');
+        document.getElementById(`step${prox}`).style.animation = "slideIn 0.5s ease";
+        
+        document.body.className = `step-${prox}`;
+        updateXP(pontosXP);
+        showToast(msg);
+        document.querySelector('.app-container').style.animation = "pop 0.3s ease";
+    }
+
+    function voltar(atual, ant) {
+        document.getElementById(`step${atual}`).classList.remove('active');
+        document.getElementById(`step${ant}`).classList.add('active');
+        document.body.className = `step-${ant}`;
+    }
+
+    function checkSistema() {
+        const sis = document.getElementById('sistemaSelect').value;
+        const divDet = document.getElementById('divCulturasDet');
+        const divMono = document.getElementById('divMonocultivo');
+        
+        if(sis === "Monocultivo") {
+            divDet.classList.add('hidden');
+            divMono.classList.remove('hidden');
+        } else {
+            divDet.classList.remove('hidden');
+            divMono.classList.add('hidden');
+        }
+    }
+
+    // --- 4. BANCO DE DADOS OFICIAL DE PLANTAS DANINHAS ---
+    const bdDaninhas = [
+        { id: 1, n: "Guanxuma", c: "Sida rhombifolia", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 5,0 L/ha", acao: "Sistêmico | Epinastia e murcha | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 2, n: "Malva-branca", c: "Sida cordifolia", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 5,0 L/ha", acao: "Sistêmico | Epinastia foliar e morte | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 3, n: "Assa-peixe", c: "Vernonia polyanthes", ops: [{ prod: "Trueno", ia: "Aminopiralide + Fluroxipir", dose: "2,0 a 3,0 L/ha", acao: "Sistêmico | Necrose foliar | Residual: Muito longo (12 a 24 meses)", vol: "20 a 25 L/ha (Exige maior penetração na folhagem densa)" }] },
+        { id: 4, n: "Amendoim-bravo", c: "Euphorbia heterophylla", ops: [{ prod: "Aminol", ia: "2,4-D", dose: "1,5 a 2,5 L/ha", acao: "Sistêmico | Epinastia e perda de turgor | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 5, n: "Dormideira", c: "Mimosa pudica", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Desfolha | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 6, n: "Malícia", c: "Mimosa invisa", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Epinastia severa | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 7, n: "Leiteiro", c: "Euphorbia heterophylla", ops: [{ prod: "DMA 806", ia: "2,4-D", dose: "1,5 a 2,5 L/ha", acao: "Sistêmico | Retorcimento e exsudação de látex | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 8, n: "Arranha-gato (Plantas Jovens)", c: "Acacia plumosa", ops: [{ prod: "Padron ou Dominum", ia: "Triclopir", dose: "2,0 a 3,0 L/ha", acao: "Sistêmico | Seca dos ponteiros | Residual: Curto (30 a 60 dias)", vol: "25 a 30 L/ha (Garantir cobertura nos espinhos e folhas pequenas)" }] },
+        { id: 9, n: "Mata-pasto", c: "Senna obtusifolia", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Rachadura no caule e morte | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 10, n: "Fedegoso", c: "Senna occidentalis", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Epinastia e seca | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 11, n: "Vassourinha-de-botão", c: "Spermacoce verticillata", ops: [{ prod: "Ally + DMA", ia: "Metsulfurom + 2,4-D", dose: "5,0 a 10 g/ha (Ally) + 1,5 L/ha (DMA)", acao: "Sistêmico | Paralisação de crescimento | Residual: Médio (30 a 60 dias)", vol: "15 a 20 L/ha + 0,5% de Óleo Mineral na calda" }] },
+        { id: 12, n: "Jurubeba (Plantas Jovens)", c: "Solanum paniculatum", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 6,0 L/ha", acao: "Sistêmico | Murcha e retorcimento | Residual: Longo (6 a 12 meses)", vol: "25 a 30 L/ha (Folhas largas e pilosas exigem mais água e adjuvante)" }] },
+        { id: 13, n: "Joá-bravo", c: "Solanum viarum", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 5,0 L/ha", acao: "Sistêmico | Engrossamento do caule | Residual: Longo (6 a 12 meses)", vol: "20 a 25 L/ha" }] },
+        { id: 14, n: "Pinhão-manso (Rebrota foliar)", c: "Jatropha curcas", ops: [{ prod: "Trueno", ia: "Aminopiralide + Fluroxipir", dose: "2,0 a 3,0 L/ha", acao: "Sistêmico | Enrolamento, seca do lenho | Residual: Muito longo (12 a 24 meses)", vol: "20 a 25 L/ha" }] },
+        { id: 15, n: "Bucha", c: "Luffa operculata", ops: [{ prod: "Aminol", ia: "2,4-D", dose: "1,5 a 2,5 L/ha", acao: "Sistêmico | Secamento de gavinhas | Residual: Muito curto (7 a 30 dias)", vol: "15 a 20 L/ha" }] },
+        { id: 16, n: "Ciganinha", c: "Memora peregrina", ops: [{ prod: "Dominum", ia: "Aminopiralide + Fluroxipir", dose: "2,0 a 2,5 L/ha", acao: "Sistêmico | Murcha foliar imediata | Residual: Muito longo (12 a 24 meses)", vol: "20 L/ha" }] },
+        { id: 17, n: "Espinho-de-vassoura", c: "Sida spinosa", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,5 a 4,5 L/ha", acao: "Sistêmico | Epinastia e seca | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 18, n: "Carrapicho-de-carneiro", c: "Acanthospermum hispidum", ops: [{ prod: "DMA 806", ia: "2,4-D", dose: "1,0 a 1,5 L/ha", acao: "Sistêmico | Clorose e seca do caule | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 19, n: "Carrapicho-beiço-de-boi", c: "Desmodium adscendens", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Epinastia nos ramos rasteiros | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 20, n: "Carrapicho-de-agulha", c: "Bidens pilosa", ops: [{ prod: "U46 BR", ia: "2,4-D", dose: "1,0 a 1,5 L/ha", acao: "Sistêmico | Retorcimento e murcha rápida | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 21, n: "Erva-de-santa-maria", c: "Dysphania ambrosioides", ops: [{ prod: "Aminol", ia: "2,4-D", dose: "1,5 a 2,0 L/ha", acao: "Sistêmico | Engrossamento dos nós | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 22, n: "Cordão-de-frade", c: "Leonotis nepetifolia", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Clorose e morte do caule | Residual: Longo (6 a 12 meses)", vol: "20 L/ha" }] },
+        { id: 23, n: "Poaia-branca", c: "Richardia brasiliensis", ops: [{ prod: "Ally", ia: "Metsulfurom", dose: "5,0 a 8,0 g/ha", acao: "Sistêmico | Paralisação e necrose | Residual: Médio (30 a 60 dias)", vol: "15 L/ha (Exige adjuvante espalhante de alta qualidade)" }] },
+        { id: 24, n: "Maria-mole", c: "Senecio brasiliensis", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 5,0 L/ha", acao: "Sistêmico | Epinastia agressiva | Residual: Longo (6 a 12 meses)", vol: "20 L/ha" }] },
+        { id: 25, n: "Picão-preto", c: "Bidens subalternans", ops: [{ prod: "DMA 806", ia: "2,4-D", dose: "1,0 a 1,5 L/ha", acao: "Sistêmico | Murcha severa | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 26, n: "Falso-alecrim", c: "Baccharis dracunculifolia", ops: [{ prod: "Trueno", ia: "Aminopiralide + Fluroxipir", dose: "2,5 a 3,0 L/ha", acao: "Sistêmico | Seca dos ramos | Residual: Muito longo (12 a 24 meses)", vol: "25 a 30 L/ha (Copa densa)" }] },
+        { id: 27, n: "Samambaia", c: "Pteridium aquilinum", ops: [{ prod: "Ally", ia: "Metsulfurom", dose: "10 a 15 g/ha", acao: "Sistêmico | Clorose nas frondes | Residual: Médio (30 a 60 dias)", vol: "20 L/ha + Óleo Mineral a 0,5% v/v" }] },
+        { id: 28, n: "Sazzu", c: "Cissus sicyoides", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 5,0 L/ha", acao: "Sistêmico | Retorcimento das lianas | Residual: Longo (6 a 12 meses)", vol: "20 a 25 L/ha" }] },
+        { id: 29, n: "Angiquinho", c: "Desmanthus virgatus", ops: [{ prod: "Jaguar", ia: "Aminopiralide + 2,4-D", dose: "2,0 a 3,0 L/ha", acao: "Sistêmico | Desfolha | Residual: Muito longo (12 a 24 meses)", vol: "20 L/ha" }] },
+        { id: 30, n: "Unha-de-gato (Massa Foliar)", c: "Acacia bonariensis", ops: [{ prod: "Padron", ia: "Triclopir", dose: "2,5 a 3,5 L/ha", acao: "Sistêmico | Seca dos ponteiros espinhosos | Residual: Curto (30 a 60 dias)", vol: "25 a 30 L/ha" }] },
+        { id: 31, n: "Serralha", c: "Sonchus oleraceus", ops: [{ prod: "Aminol", ia: "2,4-D", dose: "1,0 a 1,5 L/ha", acao: "Sistêmico | Retorcimento e murcha | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 32, n: "Tanchagem", c: "Plantago major", ops: [{ prod: "U46 BR", ia: "2,4-D", dose: "1,5 a 2,0 L/ha", acao: "Sistêmico | Secamento rasteiro | Residual: Muito curto (7 a 30 dias)", vol: "15 a 20 L/ha (Aumentar a força do vento do drone para atingir a planta rasteira)" }] },
+        { id: 33, n: "Losna-branca", c: "Artemisia verlotiorum", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Epinastia e seca total | Residual: Longo (6 a 12 meses)", vol: "20 L/ha" }] },
+        { id: 34, n: "Mentrasto", c: "Ageratum conyzoides", ops: [{ prod: "DMA 806", ia: "2,4-D", dose: "1,0 a 1,5 L/ha", acao: "Sistêmico | Amarelecimento | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 35, n: "Erva-de-touro", c: "Tridax procumbens", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Retorcimento da haste | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 36, n: "Apaga-fogo", c: "Alternanthera tenella", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Epinastia de caules rasteiros | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 37, n: "Amora-preta", c: "Rubus urticifolius", ops: [{ prod: "Trueno", ia: "Aminopiralide + Fluroxipir", dose: "2,5 a 3,0 L/ha", acao: "Sistêmico | Clorose e necrose | Residual: Muito longo (12 a 24 meses)", vol: "25 a 30 L/ha" }] },
+        { id: 38, n: "Velame", c: "Croton heliotropiifolius", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 5,0 L/ha", acao: "Sistêmico | Desfolha e seca de ramos | Residual: Longo (6 a 12 meses)", vol: "20 a 25 L/ha" }] },
+        { id: 39, n: "Marmeleiro (Rebrota Foliar)", c: "Croton sonderianus", ops: [{ prod: "Dominum", ia: "Aminopiralide + Fluroxipir", dose: "2,0 a 2,5 L/ha", acao: "Sistêmico | Seca dos ramos finos | Residual: Muito longo (12 a 24 meses)", vol: "20 a 25 L/ha" }] },
+        { id: 40, n: "Pimenta-de-macaco", c: "Piper aduncum", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 6,0 L/ha", acao: "Sistêmico | Queda foliar e engrossamento | Residual: Longo (6 a 12 meses)", vol: "25 L/ha" }] },
+        { id: 41, n: "Chá-de-pedra", c: "Stachytarpheta cayennensis", ops: [{ prod: "Jaguar", ia: "Aminopiralide + 2,4-D", dose: "2,0 a 3,0 L/ha", acao: "Sistêmico | Epinastia e aborto floral | Residual: Muito longo (12 a 24 meses)", vol: "20 L/ha" }] },
+        { id: 42, n: "Gervão-azul", c: "Stachytarpheta jamaicensis", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Retorcimento e seca | Residual: Longo (6 a 12 meses)", vol: "20 L/ha" }] },
+        { id: 43, n: "Cordas-de-viola", c: "Ipomoea purpurea", ops: [{ prod: "Aminol", ia: "2,4-D", dose: "1,5 a 2,0 L/ha", acao: "Sistêmico | Enrolamento agudo de hastes | Residual: Muito curto (7 a 30 dias)", vol: "15 a 20 L/ha" }] },
+        { id: 44, n: "Jitirana", c: "Ipomoea cairica", ops: [{ prod: "DMA 806", ia: "2,4-D", dose: "1,5 a 2,0 L/ha", acao: "Sistêmico | Morte das lianas sobre o pasto | Residual: Muito curto (7 a 30 dias)", vol: "15 a 20 L/ha" }] },
+        { id: 45, n: "Merremia", c: "Merremia aegyptia", ops: [{ prod: "U46 BR", ia: "2,4-D", dose: "1,5 a 2,0 L/ha", acao: "Sistêmico | Desfolha | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 46, n: "Feijão-de-rola", c: "Macroptilium lathyroides", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Engrossamento caulinar | Residual: Longo (6 a 12 meses)", vol: "20 L/ha" }] },
+        { id: 47, n: "Centrosema", c: "Centrosema pubescens", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Morte radicular | Residual: Longo (6 a 12 meses)", vol: "20 L/ha" }] },
+        { id: 48, n: "Calopogônio", c: "Calopogonium mucunoides", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,0 a 4,0 L/ha", acao: "Sistêmico | Epinastia foliar | Residual: Longo (6 a 12 meses)", vol: "20 L/ha" }] },
+        { id: 49, n: "Melão-de-são-caetano", c: "Momordica charantia", ops: [{ prod: "Aminol", ia: "2,4-D", dose: "1,5 a 2,0 L/ha", acao: "Sistêmico | Seca das gavinhas | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 50, n: "Tiririca", c: "Cyperus rotundus", ops: [{ prod: "Ally", ia: "Metsulfurom", dose: "5,0 a 10 g/ha", acao: "Sistêmico | Bulbos escurecem | Residual: Médio (30 a 60 dias)", vol: "15 a 20 L/ha + Óleo Mineral" }] },
+        { id: 51, n: "Junquinho", c: "Cyperus esculentus", ops: [{ prod: "Zartan", ia: "Metsulfurom", dose: "5,0 a 10 g/ha", acao: "Sistêmico | Planta inteira murcha | Residual: Médio (30 a 60 dias)", vol: "15 a 20 L/ha + Óleo Mineral" }] },
+        { id: 52, n: "Vassourinha-doce", c: "Scoparia dulcis", ops: [{ prod: "Ally", ia: "Metsulfurom", dose: "8 a 12 g/ha", acao: "Sistêmico | Amarelecimento apical | Residual: Médio (30 a 60 dias)", vol: "15 L/ha + Óleo Mineral" }] },
+        { id: 53, n: "Quebra-pedra", c: "Phyllanthus niruri", ops: [{ prod: "Aminol", ia: "2,4-D", dose: "1,0 a 1,5 L/ha", acao: "Sistêmico | Folhas secam e caem | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 54, n: "Bredo/Caruru", c: "Amaranthus spinosus", ops: [{ prod: "DMA 806", ia: "2,4-D", dose: "1,0 a 1,5 L/ha", acao: "Sistêmico | Espessamento do caule | Residual: Muito curto (7 a 30 dias)", vol: "15 a 20 L/ha" }] },
+        { id: 55, n: "Caruru-de-espinho", c: "Amaranthus viridis", ops: [{ prod: "Aminol", ia: "2,4-D", dose: "1,0 a 1,5 L/ha", acao: "Sistêmico | Retorcimento completo | Residual: Muito curto (7 a 30 dias)", vol: "15 a 20 L/ha" }] },
+        { id: 56, n: "Pé-de-pinto", c: "Boerhavia diffusa", ops: [{ prod: "Jaguar", ia: "Aminopiralide + 2,4-D", dose: "2,0 a 2,5 L/ha", acao: "Sistêmico | Epinastia dos ramos prostrados | Residual: Muito longo (12 a 24 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 57, n: "Erva-quente", c: "Spermacoce alata", ops: [{ prod: "Ally", ia: "Metsulfurom", dose: "5 a 10 g/ha", acao: "Sistêmico | Clorose apical | Residual: Médio (30 a 60 dias)", vol: "15 L/ha" }] },
+        { id: 58, n: "Falsa-serralha", c: "Emilia sonchifolia", ops: [{ prod: "Aminol", ia: "2,4-D", dose: "1,0 a 1,5 L/ha", acao: "Sistêmico | Perda imediata de turgescência | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 59, n: "Picão-branco", c: "Galinsoga parviflora", ops: [{ prod: "DMA 806", ia: "2,4-D", dose: "1,0 a 1,5 L/ha", acao: "Sistêmico | Ressecamento e clorose | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 60, n: "Botão-de-ouro", c: "Spilanthes oleracea", ops: [{ prod: "Jaguar", ia: "Aminopiralide + 2,4-D", dose: "2,0 a 2,5 L/ha", acao: "Sistêmico | Enrolamento | Residual: Muito longo (12 a 24 meses)", vol: "15 a 20 L/ha" }] },
+        { id: 61, n: "Mastruz", c: "Chenopodium ambrosioides", ops: [{ prod: "U46 BR", ia: "2,4-D", dose: "1,5 L/ha", acao: "Sistêmico | Murcha e necrose foliar | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 62, n: "Trapoeraba", c: "Commelina benghalensis", ops: [{ prod: "Starane", ia: "Fluroxipir", dose: "0,5 a 1,0 L/ha", acao: "Sistêmico | Caule aquoso apodrecido | Residual: Curto (15 a 30 dias)", vol: "20 L/ha" }] },
+        { id: 63, n: "Margaridinha", c: "Chrysanthemum leucanthemum", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "3,5 a 4,5 L/ha", acao: "Sistêmico | Desidratação rápida | Residual: Longo (6 a 12 meses)", vol: "20 L/ha" }] },
+        { id: 64, n: "Língua-de-vaca", c: "Chaptalia nutans", ops: [{ prod: "Aminol", ia: "2,4-D", dose: "1,5 a 2,0 L/ha", acao: "Sistêmico | Roseta murcha ao solo | Residual: Muito curto (7 a 30 dias)", vol: "15 L/ha" }] },
+        { id: 65, n: "Orelha-de-urso", c: "Elephantopus mollis", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 5,0 L/ha", acao: "Sistêmico | Murcha completa das folhas basais | Residual: Longo (6 a 12 meses)", vol: "20 L/ha" }] },
+        { id: 66, n: "Erva-de-são-joão", c: "Hypericum perforatum", ops: [{ prod: "Trueno", ia: "Aminopiralide + Fluroxipir", dose: "2,0 a 3,0 L/ha", acao: "Sistêmico | Ramos laterais ressecados | Residual: Muito longo (12 a 24 meses)", vol: "25 L/ha" }] },
+        { id: 67, n: "Salgadeira", c: "Pothomorphe umbellata", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 5,0 L/ha", acao: "Sistêmico | Morte foliar | Residual: Longo (6 a 12 meses)", vol: "20 L/ha" }] },
+        { id: 68, n: "Fumo-bravo (Plantas Jovens)", c: "Solanum mauritianum", ops: [{ prod: "Grazon", ia: "Aminopiralide + Triclopir", dose: "2,5 a 3,5 L/ha", acao: "Sistêmico | Queda acelerada das folhas | Residual: Muito longo (12 a 24 meses)", vol: "25 a 30 L/ha (Requer maior volume devido a pilosidade)" }] },
+        { id: 69, n: "Gema-de-ovo", c: "Ludwigia octovalvis", ops: [{ prod: "DMA 806", ia: "2,4-D", dose: "1,5 a 2,0 L/ha", acao: "Sistêmico | Retorcimento severo | Residual: Muito curto (7 a 30 dias)", vol: "15 a 20 L/ha" }] },
+        { id: 70, n: "Aguapé", c: "Eichhornia crassipes", ops: [{ prod: "DMA 806", ia: "2,4-D", dose: "2,0 a 3,0 L/ha", acao: "Sistêmico | Planta afunda | Residual: Muito curto (7 a 30 dias)", vol: "20 a 25 L/ha (Exige licenciamento ambiental rigoroso para espelhos d'água)" }] }
+    ];
+
+    let weedCount = 0;
+    function addWeedField() {
+        weedCount++;
+        const container = document.getElementById('weedsContainer');
+        let optionsHtml = `<option value="">Selecione a planta...</option>`;
+        bdDaninhas.forEach(d => { optionsHtml += `<option value="${d.id}">${d.n} (${d.c})</option>`; });
+        
+        const card = document.createElement('div');
+        card.className = 'daninha-card';
+        card.id = `weedCard_${weedCount}`;
+        
+        card.innerHTML = `
+            ${weedCount > 1 ? `<button class="remove-btn" onclick="removeWeedField(${weedCount})">X</button>` : ''}
+            <div class="input-group">
+                <label>🌿 Planta Infestante ${weedCount}</label>
+                <select id="weedSelect_${weedCount}" onchange="loadWeedData(${weedCount})">
+                    ${optionsHtml}
+                </select>
+            </div>
+            <div id="imgCont_${weedCount}" class="img-container">
+                <img id="weedImg_${weedCount}" src="" alt="Buscando...">
+                <div style="font-size:0.8em; color:gray;" id="weedCap_${weedCount}">Wiki Commons</div>
+            </div>
+            <div class="input-group hidden" id="herbDiv_${weedCount}" style="margin-top:15px;">
+                <label>🧪 Opções de Tratamento Oficial</label>
+                <select id="herbSelect_${weedCount}"></select>
+            </div>
+        `;
+        container.appendChild(card);
+    }
+
+    function removeWeedField(id) {
+        document.getElementById(`weedCard_${id}`).remove();
+    }
+
+    async function loadWeedData(id) {
+        const selectVal = document.getElementById(`weedSelect_${id}`).value;
+        const imgCont = document.getElementById(`imgCont_${id}`);
+        const img = document.getElementById(`weedImg_${id}`);
+        const herbDiv = document.getElementById(`herbDiv_${id}`);
+        const herbSelect = document.getElementById(`herbSelect_${id}`);
+        if(!selectVal) {
+            imgCont.style.display = 'none';
+            herbDiv.classList.add('hidden');
+            return;
+        }
+
+        const planta = bdDaninhas.find(d => d.id == selectVal);
+        herbSelect.innerHTML = "";
+        planta.ops.forEach((op, index) => {
+            herbSelect.innerHTML += `<option value="${index}">${op.prod} (${op.ia})</option>`;
+        });
+        herbDiv.classList.remove('hidden');
+
+        imgCont.style.display = 'block';
+        img.src = "";
+        try {
+            const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${planta.c.replace(' ', '_')}`);
+            const data = await res.json();
+            if(data.thumbnail) { img.src = data.thumbnail.source; } 
+            else { imgCont.style.display = 'none'; }
+        } catch(e) { imgCont.style.display = 'none'; }
+    }
+
+    // --- 5. LÓGICA DO RELATÓRIO E CÁLCULOS MATEMÁTICOS ---
+    function gerarRelatorio() {
+        document.getElementById('r_prof').innerText = document.getElementById('profissional').value;
+        document.getElementById('r_data').innerText = document.getElementById('dataApp').value;
+        document.getElementById('r_faz').innerText = document.getElementById('fazenda').value;
+        
+        const sis = document.getElementById('sistemaSelect').value;
+        document.getElementById('r_sis').innerText = sis;
+        if(sis === "Monocultivo") {
+            document.getElementById('r_cult').innerText = document.getElementById('culturaMono').value;
+        } else {
+            document.getElementById('r_cult').innerText = document.getElementById('descCulturas').value;
+        }
+
+        // Variáveis Base
+        const area = parseFloat(document.getElementById('area').value) || 0;
+        document.getElementById('r_area').innerText = area;
+
+        const temp = parseFloat(document.getElementById('temp').value) || 0;
+        const umid = parseFloat(document.getElementById('umid').value) || 0;
+        const vento = parseFloat(document.getElementById('vento').value) || 0;
+
+        document.getElementById('r_clima').innerText = `Temp: ${temp}°C | Umid: ${umid}% | Vento: ${vento} km/h`;
+
+        // Inteligência Climática
+        const climaAnalise = avaliarClima(temp, umid, vento);
+        document.getElementById('r_clima_status').innerHTML = `<strong style="color:${climaAnalise.color}">${climaAnalise.text}</strong>`;
+
+        document.getElementById('r_alt').innerText = document.getElementById('alturaVoo').value;
+        document.getElementById('r_faixa').innerText = document.getElementById('larguraFaixa').value;
+
+        // Cálculos do Drone, Combustível, Voos e Capacidades
+        const volString = document.getElementById('droneVol').value;
+        const volume = parseInt(volString.split(' ')[0]) || 10;
+        const model = document.getElementById('droneModel').value;
+        const precoCombustivel = parseFloat(document.getElementById('precoCombustivel').value) || 0;
+
+        document.getElementById('r_drone').innerText = model;
+        document.getElementById('r_vol').innerText = volString;
+
+        // Tabela Exclusiva para cada modelo do Agras
+        const dronesData = {
+            "Agras T10": { cap: 10, tempoVoo: 10 },
+            "Agras T20": { cap: 20, tempoVoo: 12 },
+            "Agras T30": { cap: 30, tempoVoo: 12 },
+            "Agras T40": { cap: 40, tempoVoo: 10 },
+            "Agras T50": { cap: 40, tempoVoo: 9 }
+        };
+        const droneInfo = dronesData[model] || dronesData["Agras T20"];
+
+        // Fórmulas
+        const totalCalda = area * volume;
+        const numVoos = totalCalda > 0 ? Math.ceil(totalCalda / droneInfo.cap) : 0;
+        const tempoTrocaBateria = 3; // Em minutos
+        const tempoTotalMin = numVoos > 0 ? (numVoos * droneInfo.tempoVoo) + ((numVoos - 1) * tempoTrocaBateria) : 0;
+        const horas = Math.floor(tempoTotalMin / 60);
+        const mins = Math.round(tempoTotalMin % 60);
+
+        document.getElementById('r_voos').innerText = numVoos;
+        document.getElementById('r_tempo').innerText = `${horas}h ${mins}min`;
+
+        // Gerador Toyama 10.000 consome aprox 3.5 L/h
+        const tempoTotalHoras = tempoTotalMin / 60;
+        const consumoGerador = tempoTotalHoras * 3.5; 
+        const custoCombustivel = consumoGerador * precoCombustivel;
+
+        document.getElementById('r_combustivel').innerText = consumoGerador.toFixed(1);
+        document.getElementById('r_custo').innerText = custoCombustivel.toFixed(2).replace('.', ',');
+
+        // Extrai dados das múltiplas daninhas
+        const reportList = document.getElementById('r_weeds_list');
+        reportList.innerHTML = "";
+        
+        const cards = document.querySelectorAll('.daninha-card');
+        cards.forEach(card => {
+            const selectId = card.querySelector('select[id^="weedSelect_"]').value;
+            if(!selectId) return;
+
+            const planta = bdDaninhas.find(d => d.id == selectId);
+            const optIndex = card.querySelector('select[id^="herbSelect_"]').value;
+            const op = planta.ops[optIndex];
+
+            reportList.innerHTML += `
+                <div style="border-bottom: 1px dashed #ccc; padding-bottom: 10px; margin-bottom: 10px;">
+                    <p style="margin: 5px 0; font-size: 1.1em;"><strong>Alvo:</strong> ${planta.n} <em>(${planta.c})</em></p>
+                    <p style="margin: 5px 0;"><strong>Produto (Comercial):</strong> ${op.prod} | <strong>Ingrediente Ativo:</strong> ${op.ia}</p>
+                    <p style="margin: 5px 0;"><strong>Dose Recomendada:</strong> ${op.dose}</p>
+                    <p style="margin: 5px 0;"><strong>Volume de Calda Sugerido:</strong> <span style="color: #27ae60; font-weight: bold;">${op.vol}</span></p>
+                    <p style="margin: 5px 0;"><strong>Ação no Alvo:</strong> ${op.acao}</p>
+                </div>
+            `;
+        });
+        avancar(4, 5, 100, 'Relatório Gerado com Sucesso!');
+    }
+</script>
+
+</body>
+</html>
