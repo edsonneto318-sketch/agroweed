@@ -29,17 +29,32 @@
         body.step-4 { --bg-color: #ffb300; }
         body.step-5 { --bg-color: #8d6e63; }
 
-        /* Lock Screen */
-        #authScreen {
+        /* OVERLAY DE LOGIN ATUALIZADO */
+        #login-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(44, 62, 80, 0.95); z-index: 9999;
             display: flex; flex-direction: column;
-            justify-content: center; align-items: center; color: white;
+            justify-content: center; align-items: center; color: var(--dark);
+        }
+        
+        .login-box {
+            background: white; padding: 40px; border-radius: 12px; text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5); width: 90%; max-width: 400px;
         }
 
+        .login-box h2 { color: var(--dark); margin-bottom: 10px; font-size: 2em; }
+        .login-box p { color: #7f8c8d; margin-bottom: 20px; font-size: 11pt; }
+        .login-box input { 
+            margin-bottom: 15px; text-align: center; font-size: 12pt; 
+            width: 100%; border: 2px solid #ecf0f1; border-radius: 8px; padding: 12px; box-sizing: border-box;
+            transition: 0.3s;
+        }
+        .login-box input:focus { outline: none; border-color: var(--primary); }
+
         .app-container { background: #fff;
-            width: 95%; max-width: 750px; border-radius: 15px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); overflow: hidden; margin: 20px 0; position: relative;
+            width: 95%;
+            max-width: 750px; border-radius: 15px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); overflow: hidden; margin: 20px 0; position: relative;
         }
         
         .header { background: #1e8449;
@@ -54,7 +69,8 @@
         .xp-fill { background: #f1c40f; height: 100%;
             width: 0%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
 
-        .step { display: none; padding: 25px; animation: slideIn 0.5s ease; }
+        .step { display: none;
+            padding: 25px; animation: slideIn 0.5s ease; }
         .step.active { display: block; }
         @keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
         @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
@@ -62,14 +78,16 @@
         .input-group { margin-bottom: 18px; }
         label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9em; color: #34495e; }
         input, select { width: 100%; padding: 12px; border: 2px solid #ecf0f1;
-            border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 1em; transition: 0.3s; }
+            border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 1em; transition: 0.3s;
+        }
         input:focus, select:focus { outline: none; border-color: var(--primary);
             box-shadow: 0 0 8px rgba(39, 174, 96, 0.3); }
         
-        .btn { background: var(--primary);
+        .btn, .btn-success { background: var(--primary);
             color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 1.1em; cursor: pointer; font-weight: 600; margin-top: 10px; transition: 0.2s;
             text-transform: uppercase; }
-        .btn:hover { background: #219653; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(33, 150, 83, 0.4); }
+        .btn:hover, .btn-success:hover { background: #219653; transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 83, 0.4); }
         .btn:active { transform: translateY(0); }
         .btn-secondary { background: #95a5a6; }
         .btn-add { background: #3498db; margin-bottom: 20px; }
@@ -77,29 +95,39 @@
         .daninha-card { border: 2px dashed #bdc3c7; padding: 15px; border-radius: 8px; margin-bottom: 15px;
             background: #fafafa; position: relative; }
         .remove-btn { position: absolute; top: 10px; right: 10px;
-            background: #e74c3c; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold; }
+            background: #e74c3c; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold;
+        }
         
-        .img-container { text-align: center; margin-top: 10px; display: none; }
-        .img-container img { max-width: 100%; max-height: 200px; border-radius: 8px; object-fit: cover; }
+        .img-container { text-align: center;
+            margin-top: 10px; display: none; }
+        .img-container img { max-width: 100%; max-height: 200px;
+            border-radius: 8px; object-fit: cover; }
         
         #toast { visibility: hidden;
             min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 1000; bottom: 30px; left: 50%;
             transform: translateX(-50%); font-weight: bold; }
-        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        #toast.show { visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s; }
         @keyframes fadein { from { bottom: 0; opacity: 0; } to { bottom: 30px; opacity: 1; } }
         @keyframes fadeout { from { bottom: 30px; opacity: 1; } to { bottom: 0; opacity: 0; } }
 
-        #relatorio-final { font-family: 'Times New Roman', Times, serif; font-size: 12pt; display: block; margin-top: 20px;}
-        .bloco { border: 1px solid #000; padding: 15px; margin-bottom: 15px; background: #fafafa; }
-        .bloco h3 { margin-top: 0; border-bottom: 1px solid #ccc; padding-bottom: 5px; color: #145a32;}
+        #relatorio-final { font-family: 'Times New Roman', Times, serif;
+            font-size: 12pt; display: block; margin-top: 20px;}
+        .bloco { border: 1px solid #000;
+            padding: 15px; margin-bottom: 15px; background: #fafafa; }
+        .bloco h3 { margin-top: 0;
+            border-bottom: 1px solid #ccc; padding-bottom: 5px; color: #145a32;}
         .hidden { display: none !important; }
 
         @media print {
-            body, .app-container { background: white; box-shadow: none; width: 100%; max-width: 100%; margin: 0; padding: 0; }
-            .no-print, .header, .gamification-bar, #authScreen, #toast { display: none !important; }
+            body, .app-container { background: white;
+                box-shadow: none; width: 100%; max-width: 100%; margin: 0; padding: 0;
+            }
+            .no-print, .header, .gamification-bar, #login-overlay, #toast { display: none !important; }
             .step { padding: 0; animation: none; display: none !important; }
             #step5 { display: block !important; }
-            #relatorio-final { display: block !important; position: static; width: 100%; margin-top: 0; }
+            #relatorio-final { display: block !important; position: static;
+                width: 100%; margin-top: 0; }
             .daninha-card { break-inside: avoid; border: 1px solid #000; }
             h2, h3 { color: black !important; }
         }
@@ -107,18 +135,15 @@
 </head>
 <body class="step-1">
 
-<div id="authScreen">
-    <h1 style="font-size: 2.5em; margin-bottom: 10px;">🚁 AgroWedd</h1>
-    <p>Acesso Restrito - Insira suas credenciais</p>
-    <div class="input-group" style="width: 80%; max-width: 300px; text-align: left;">
-        <label style="color:white; text-align: center;">E-mail Operacional</label>
-        <input type="email" id="sysEmail" placeholder="teste@gmail.com" style="text-align: center;">
+<div id="login-overlay">
+    <div class="login-box">
+        <h2>🚁 AgroWedd</h2>
+        <p>Acesso Restrito ao Sistema Especialista</p>
+        <input type="email" id="email-acesso" placeholder="Digite seu e-mail...">
+        <input type="password" id="senha-acesso" placeholder="Digite sua senha...">
+        <button type="button" class="btn-success" id="btn-login">Entrar</button>
+        <p id="msg-erro" style="color: var(--danger); display: none; margin-top: 10px; font-weight: bold;"></p>
     </div>
-    <div class="input-group" style="width: 80%; max-width: 300px; text-align: left;">
-        <label style="color:white; text-align: center;">Senha</label>
-        <input type="password" id="sysPass" placeholder="••••••••" style="text-align: center;">
-    </div>
-    <button class="btn" style="width: 80%; max-width: 300px;" onclick="checkAuth()">Acessar Sistema</button>
 </div>
 
 <div id="toast"></div>
@@ -126,7 +151,7 @@
 <div class="app-container">
     <div class="header">
         🚁 AgroWedd 🎯
-        <span onclick="logout()" style="float: right; cursor: pointer; font-size: 0.5em; margin-top: 5px; background: rgba(0,0,0,0.2); padding: 5px 10px; border-radius: 5px;" title="Sair do Sistema">🚪 Sair</span>
+        <span onclick="window.logoutFirebase()" style="float: right; cursor: pointer; font-size: 0.5em; margin-top: 5px; background: rgba(0,0,0,0.2); padding: 5px 10px; border-radius: 5px;" title="Sair do Sistema">🚪 Sair</span>
     </div>
     
     <div class="gamification-bar">
@@ -299,36 +324,101 @@
     </div>
 </div>
 
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    // ⚠️ SUBSTITUA COM AS CREDENCIAIS DO SEU PROJETO AGROWEDD
+    const firebaseConfig = {
+  apiKey: "AIzaSyA4234GraHilFujKDNaFBVW6GPAU7ERrlA",
+  authDomain: "agroweed-33ea2.firebaseapp.com",
+  projectId: "agroweed-33ea2",
+  storageBucket: "agroweed-33ea2.firebasestorage.app",
+  messagingSenderId: "453917430674",
+  appId: "1:453917430674:web:f8ae767fd7b375cefa674b"
+};
+
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Exporta a função de logout para o escopo global do HTML
+    window.logoutFirebase = async function() {
+        await signOut(auth);
+        localStorage.removeItem('agrowedd_auth');
+        document.getElementById('login-overlay').style.display = 'flex';
+        document.getElementById('email-acesso').value = '';
+        document.getElementById('senha-acesso').value = '';
+    };
+
+    document.getElementById('btn-login').addEventListener('click', async () => {
+        const email = document.getElementById('email-acesso').value.trim();
+        const senha = document.getElementById('senha-acesso').value.trim();
+        const msgErro = document.getElementById('msg-erro');
+        const btnLogin = document.getElementById('btn-login');
+
+        if (!email || !senha) {
+            msgErro.innerText = "Por favor, preencha o e-mail e a senha.";
+            msgErro.style.display = "block";
+            return;
+        }
+
+        try {
+            msgErro.style.display = "none";
+            btnLogin.innerText = "Autenticando...";
+            btnLogin.disabled = true;
+
+            const userCredential = await signInWithEmailAndPassword(auth, email, senha);
+            const user = userCredential.user;
+            const userDocRef = doc(db, "usuarios", user.uid);
+            const userDoc = await getDoc(userDocRef);
+
+            if (userDoc.exists()) {
+                const prazoAcessoStr = userDoc.data().prazo;
+                if (prazoAcessoStr) {
+                    const dataExpiracao = new Date(prazoAcessoStr + "T23:59:59");
+                    if (new Date() <= dataExpiracao) {
+                        // Prazo válido: Fecha a tela de login
+                        document.getElementById('login-overlay').style.display = 'none';
+                        localStorage.setItem('agrowedd_auth', 'true');
+                    } else {
+                        await signOut(auth);
+                        msgErro.innerText = "Acesso negado: Seu prazo expirou.";
+                        msgErro.style.display = "block";
+                    }
+                } else {
+                    await signOut(auth);
+                    msgErro.innerText = "Erro: Prazo não configurado no banco.";
+                    msgErro.style.display = "block";
+                }
+            } else {
+                await signOut(auth);
+                msgErro.innerText = "Erro: Usuário não encontrado no banco.";
+                msgErro.style.display = "block";
+            }
+        } catch (error) {
+            msgErro.style.display = "block";
+            msgErro.innerText = "E-mail ou senha incorretos.";
+            console.error(error);
+        } finally {
+            btnLogin.innerText = "Entrar";
+            btnLogin.disabled = false;
+        }
+    });
+</script>
+
 <script>
-    // --- 1. SEGURANÇA E LOGIN ---
     window.onload = () => {
-        if(localStorage.getItem('agroWeddAuth') === 'true') {
-            document.getElementById('authScreen').style.display = 'none';
+        // Validação via localStorage para pulos de reload (como o seu código modelo)
+        if(localStorage.getItem('agrowedd_auth') === 'true') {
+            document.getElementById('login-overlay').style.display = 'none';
         }
         document.getElementById('dataApp').valueAsDate = new Date();
         addWeedField(); 
     };
 
-    function checkAuth() {
-        const email = document.getElementById('sysEmail').value;
-        const pass = document.getElementById('sysPass').value;
-        if(email === 'teste@gmail.com' && pass === 'teste123') {
-            localStorage.setItem('agroWeddAuth', 'true');
-            document.getElementById('authScreen').style.display = 'none';
-            showToast("Acesso Liberado! Bem-vindo ao AgroWedd.");
-        } else {
-            alert("Credenciais Incorretas. E-mail ou Senha inválidos.");
-        }
-    }
-
-    function logout() {
-        localStorage.removeItem('agroWeddAuth');
-        document.getElementById('authScreen').style.display = 'flex';
-        document.getElementById('sysEmail').value = '';
-        document.getElementById('sysPass').value = '';
-    }
-
-    // --- 2. LÓGICA DE CLIMA E SEGURANÇA ---
     function avaliarClima(temp, umid, vento) {
         if (temp >= 32 || umid <= 50 || vento >= 15 || vento < 2) {
             return { text: "Condições climáticas ruins: NÃO VOAR ❌", color: "#e74c3c" };
@@ -338,7 +428,6 @@
         return { text: "Boas condições para voo ✅", color: "#27ae60" };
     }
 
-    // --- 3. GAMIFICAÇÃO & SENESCÊNCIA ---
     let xpAtual = 0;
     function showToast(msg) {
         const toast = document.getElementById("toast");
@@ -389,7 +478,6 @@
         }
     }
 
-    // --- 4. BANCO DE DADOS OFICIAL DE PLANTAS DANINHAS ---
     const bdDaninhas = [
         { id: 1, n: "Guanxuma", c: "Sida rhombifolia", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 5,0 L/ha", acao: "Sistêmico | Epinastia e murcha | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
         { id: 2, n: "Malva-branca", c: "Sida cordifolia", ops: [{ prod: "Tordon", ia: "2,4-D + Picloram", dose: "4,0 a 5,0 L/ha", acao: "Sistêmico | Epinastia foliar e morte | Residual: Longo (6 a 12 meses)", vol: "15 a 20 L/ha" }] },
@@ -527,7 +615,6 @@
         } catch(e) { imgCont.style.display = 'none'; }
     }
 
-    // --- 5. LÓGICA DO RELATÓRIO E CÁLCULOS MATEMÁTICOS ---
     function gerarRelatorio() {
         document.getElementById('r_prof').innerText = document.getElementById('profissional').value;
         document.getElementById('r_data').innerText = document.getElementById('dataApp').value;
@@ -541,7 +628,6 @@
             document.getElementById('r_cult').innerText = document.getElementById('descCulturas').value;
         }
 
-        // Variáveis Base
         const area = parseFloat(document.getElementById('area').value) || 0;
         document.getElementById('r_area').innerText = area;
 
@@ -550,15 +636,12 @@
         const vento = parseFloat(document.getElementById('vento').value) || 0;
 
         document.getElementById('r_clima').innerText = `Temp: ${temp}°C | Umid: ${umid}% | Vento: ${vento} km/h`;
-
-        // Inteligência Climática
+        
         const climaAnalise = avaliarClima(temp, umid, vento);
         document.getElementById('r_clima_status').innerHTML = `<strong style="color:${climaAnalise.color}">${climaAnalise.text}</strong>`;
-
         document.getElementById('r_alt').innerText = document.getElementById('alturaVoo').value;
         document.getElementById('r_faixa').innerText = document.getElementById('larguraFaixa').value;
 
-        // Cálculos do Drone, Combustível, Voos e Capacidades
         const volString = document.getElementById('droneVol').value;
         const volume = parseInt(volString.split(' ')[0]) || 10;
         const model = document.getElementById('droneModel').value;
@@ -567,7 +650,6 @@
         document.getElementById('r_drone').innerText = model;
         document.getElementById('r_vol').innerText = volString;
 
-        // Tabela Exclusiva para cada modelo do Agras
         const dronesData = {
             "Agras T10": { cap: 10, tempoVoo: 10 },
             "Agras T20": { cap: 20, tempoVoo: 12 },
@@ -577,29 +659,26 @@
         };
         const droneInfo = dronesData[model] || dronesData["Agras T20"];
 
-        // Fórmulas
         const totalCalda = area * volume;
         const numVoos = totalCalda > 0 ? Math.ceil(totalCalda / droneInfo.cap) : 0;
-        const tempoTrocaBateria = 3; // Em minutos
+        const tempoTrocaBateria = 3; 
+        
         const tempoTotalMin = numVoos > 0 ? (numVoos * droneInfo.tempoVoo) + ((numVoos - 1) * tempoTrocaBateria) : 0;
         const horas = Math.floor(tempoTotalMin / 60);
         const mins = Math.round(tempoTotalMin % 60);
 
         document.getElementById('r_voos').innerText = numVoos;
         document.getElementById('r_tempo').innerText = `${horas}h ${mins}min`;
-
-        // Gerador Toyama 10.000 consome aprox 3.5 L/h
+        
         const tempoTotalHoras = tempoTotalMin / 60;
         const consumoGerador = tempoTotalHoras * 3.5; 
         const custoCombustivel = consumoGerador * precoCombustivel;
 
         document.getElementById('r_combustivel').innerText = consumoGerador.toFixed(1);
         document.getElementById('r_custo').innerText = custoCombustivel.toFixed(2).replace('.', ',');
-
-        // Extrai dados das múltiplas daninhas
+        
         const reportList = document.getElementById('r_weeds_list');
         reportList.innerHTML = "";
-        
         const cards = document.querySelectorAll('.daninha-card');
         cards.forEach(card => {
             const selectId = card.querySelector('select[id^="weedSelect_"]').value;
